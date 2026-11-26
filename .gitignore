@@ -5,3 +5,4 @@
 node_modules/
 .env
 .env.local
+WEBSITE_CONTEXT.md
