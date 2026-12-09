@@ -2,7 +2,11 @@
   const root = document.documentElement;
   const toggleBtn = document.getElementById("theme-toggle");
   const mediaQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
   const STORAGE_KEY = "theme";
+  let transitionTimer = null;
 
   const getStored = () => {
     try {
@@ -29,6 +33,14 @@
 
   const toggleTheme = () => {
     const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+    if (!(reducedMotionQuery && reducedMotionQuery.matches)) {
+      root.classList.add("theme-transitioning");
+      if (transitionTimer) clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(() => {
+        root.classList.remove("theme-transitioning");
+        transitionTimer = null;
+      }, 280);
+    }
     root.dataset.theme = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);

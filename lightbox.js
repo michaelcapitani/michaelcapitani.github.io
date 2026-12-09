@@ -116,9 +116,26 @@
     dialog.showModal();
   };
 
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+
   const step = (delta) => {
     if (!dialog.open || currentGallery.length <= 1) return;
     renderSlide(currentIndex + delta);
+    if (
+      typeof lightboxImg.animate === "function" &&
+      !(reducedMotionQuery && reducedMotionQuery.matches)
+    ) {
+      const offset = delta > 0 ? 10 : -10;
+      lightboxImg.animate(
+        [
+          { opacity: 0.35, transform: `translateX(${offset}px)` },
+          { opacity: 1, transform: "translateX(0)" },
+        ],
+        { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+    }
   };
 
   // Wrap gallery images in accessible native buttons so <img> keeps its semantics and keyboard focus ring

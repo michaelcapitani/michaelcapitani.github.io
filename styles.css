@@ -42,6 +42,11 @@
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --dur-slow: 320ms;
 }
 
 :root[data-theme="dark"] {
@@ -128,6 +133,19 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Brief scoped transition when user toggles light/dark theme */
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition:
+    background-color var(--dur-med) var(--ease-out),
+    border-color var(--dur-med) var(--ease-out),
+    color var(--dur-med) var(--ease-out),
+    fill var(--dur-med) var(--ease-out),
+    stroke var(--dur-med) var(--ease-out) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -169,7 +187,7 @@ a {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   text-decoration-color: var(--highlight);
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 a:hover {
@@ -321,13 +339,21 @@ main:focus {
   font-weight: 600;
   font-size: 0.94rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .button:hover {
   background: var(--surface-hover);
   border-color: var(--purple);
   color: var(--ink);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button-primary {
@@ -372,6 +398,7 @@ main:focus {
 }
 
 .site-nav {
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   gap: 0.25rem;
@@ -421,24 +448,40 @@ main:focus {
   align-items: center;
   min-height: 44px;
   padding: 0.35rem 0.55rem;
-  color: var(--ink-secondary);
+  color: var(--muted);
   font-size: 0.92rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-.site-nav a:hover,
+.site-nav a:hover {
+  color: var(--ink);
+}
+
 .site-nav a.is-active {
   color: var(--ink);
-  background: linear-gradient(transparent 66%, var(--highlight) 66%);
+  font-weight: 600;
 }
 
-.site-nav a.is-active {
-  font-weight: 600;
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0.5rem;
+  height: 2px;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(0);
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    width var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
 
 /* 2px Reading Progress Hairline along bottom edge of sticky nav */
@@ -477,7 +520,11 @@ main:focus {
   background: var(--surface);
   color: var(--accent);
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .theme-toggle:hover {
@@ -485,10 +532,21 @@ main:focus {
   background: var(--surface-subtle);
 }
 
+.theme-toggle:active {
+  transform: scale(0.93);
+}
+
 .theme-toggle svg {
   width: 18px;
   height: 18px;
   display: block;
+  transition: transform var(--dur-med) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover svg {
+    transform: rotate(-12deg) scale(1.06);
+  }
 }
 
 .theme-toggle .icon-sun {
@@ -605,11 +663,17 @@ article[id] {
   border-radius: var(--radius-md);
   padding: 1.15rem 1.2rem;
   min-width: 0;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-out);
 }
 
 .project-card:hover {
   border-color: var(--purple);
+}
+
+@media (hover: hover) {
+  .project-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 @media (min-width: 640px) {
@@ -725,7 +789,7 @@ article[id] {
   text-align: left;
   cursor: pointer;
   border-radius: var(--radius-sm);
-  transition: color 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .expand-trigger::before {
@@ -736,7 +800,7 @@ article[id] {
   border-right: 2px solid var(--purple);
   border-bottom: 2px solid var(--purple);
   transform: rotate(-45deg);
-  transition: transform 0.18s ease;
+  transition: transform var(--dur-med) var(--ease-out);
   margin-right: 0.15rem;
   flex-shrink: 0;
 }
@@ -1120,12 +1184,19 @@ article[id] {
   font-size: 0.76rem;
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .copy-link-btn:hover {
   color: var(--accent);
   background: var(--tag-bg);
+}
+
+.copy-link-btn:active {
+  transform: scale(0.94);
 }
 
 .copy-link-btn.is-copied {
@@ -1201,6 +1272,7 @@ article[id] {
   background: transparent;
   cursor: zoom-in;
   border-radius: var(--radius-md);
+  overflow: hidden;
   text-align: left;
   line-height: 0;
 }
@@ -1215,6 +1287,7 @@ article[id] {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: transparent;
+  transition: transform var(--dur-slow) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .media-item video {
@@ -1271,6 +1344,12 @@ article[id] {
 
 .media-trigger:hover img {
   border-color: var(--purple);
+}
+
+@media (hover: hover) {
+  .media-trigger:hover img {
+    transform: scale(1.018);
+  }
 }
 
 .media-item figcaption {
@@ -1396,12 +1475,46 @@ article[id] {
   max-height: 92dvh;
   overflow: auto;
   overscroll-behavior: contain;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-out),
+    overlay var(--dur-med) var(--ease-out) allow-discrete,
+    display var(--dur-med) var(--ease-out) allow-discrete;
+}
+
+.lightbox[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .lightbox::backdrop {
   background: var(--backdrop);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    overlay var(--dur-med) var(--ease-out) allow-discrete,
+    display var(--dur-med) var(--ease-out) allow-discrete;
+}
+
+.lightbox[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .lightbox[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .lightbox-inner {
@@ -1479,13 +1592,21 @@ article[id] {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .lightbox-nav:hover {
   background: var(--btn-primary-bg);
   border-color: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
+}
+
+.lightbox-nav:active {
+  transform: translateY(-50%) scale(0.93);
 }
 
 .lightbox-prev {
@@ -1537,10 +1658,15 @@ article[id] {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
 .lightbox-close:hover {
   background: var(--btn-primary-bg-hover);
+}
+
+.lightbox-close:active {
+  transform: scale(0.93);
 }
 
 /* Footer */
@@ -1620,6 +1746,18 @@ article[id] {
   border-radius: 999px;
   padding: 0.18rem 0.6rem;
   white-space: nowrap;
+  animation: fade-slide-in var(--dur-med) var(--ease-out);
+}
+
+@keyframes fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* Custom 404 Page */

@@ -13,6 +13,42 @@
   if (progressBar || sections.length) {
     let activeLink = null;
     let ticking = false;
+    let indicatorVisible = false;
+
+    const indicator = nav ? document.createElement("span") : null;
+    if (indicator) {
+      indicator.className = "nav-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      nav.appendChild(indicator);
+    }
+
+    const syncIndicator = (link, instant = false) => {
+      if (!indicator) return;
+      if (!link) {
+        indicator.style.opacity = "0";
+        indicatorVisible = false;
+        return;
+      }
+
+      const cs = window.getComputedStyle(link);
+      const padLeft = parseFloat(cs.paddingLeft) || 0;
+      const padRight = parseFloat(cs.paddingRight) || 0;
+      const x = link.offsetLeft + padLeft;
+      const w = Math.max(0, link.offsetWidth - padLeft - padRight);
+
+      if (instant || !indicatorVisible) {
+        indicator.style.transition = "none";
+        indicator.style.transform = `translateX(${x}px)`;
+        indicator.style.width = `${w}px`;
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      } else {
+        indicator.style.transform = `translateX(${x}px)`;
+        indicator.style.width = `${w}px`;
+      }
+      indicator.style.opacity = "1";
+      indicatorVisible = true;
+    };
 
     const setActive = (nextLink) => {
       if (nextLink === activeLink) return;
@@ -36,6 +72,7 @@
           }
         }
       }
+      syncIndicator(activeLink);
     };
 
     const update = () => {
@@ -79,7 +116,19 @@
     };
 
     window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate, { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        requestUpdate();
+        if (activeLink) syncIndicator(activeLink, true);
+      },
+      { passive: true }
+    );
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (activeLink) syncIndicator(activeLink, true);
+      });
+    }
     update();
   }
 

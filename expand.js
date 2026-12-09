@@ -3,6 +3,23 @@
   if (!main) return;
 
   const supportsUntilFound = "onbeforematch" in document.body;
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+  const activeAnimations = new WeakMap();
+
+  const shouldAnimate = (el, instant) =>
+    !instant &&
+    typeof el.animate === "function" &&
+    !(reducedMotionQuery && reducedMotionQuery.matches);
+
+  const hideElement = (el) => {
+    if (supportsUntilFound) {
+      el.setAttribute("hidden", "until-found");
+    } else {
+      el.hidden = true;
+    }
+  };
 
   // Fallback for browsers without hidden="until-found" support
   if (!supportsUntilFound) {
@@ -11,7 +28,7 @@
     });
   }
 
-  const setExpanded = (button, next) => {
+  const setExpanded = (button, next, options = {}) => {
     const targetId = button.getAttribute("aria-controls");
     const target = targetId ? document.getElementById(targetId) : null;
     if (!target) return;
@@ -19,37 +36,114 @@
     const swapId = button.dataset.swapTarget;
     const swapTarget = swapId ? document.getElementById(swapId) : null;
     const hint = button.querySelector(".expand-hint[data-open][data-closed]");
+    const instant = Boolean(options.instant);
+
+    const prevAnim = activeAnimations.get(target);
+    if (prevAnim) {
+      prevAnim.cancel();
+      activeAnimations.delete(target);
+      target.style.overflow = "";
+    }
 
     button.setAttribute("aria-expanded", String(next));
-    if (next) {
-      target.removeAttribute("hidden");
-    } else if (supportsUntilFound) {
-      target.setAttribute("hidden", "until-found");
-    } else {
-      target.hidden = true;
-    }
-
-    if (swapTarget) {
-      swapTarget.hidden = next;
-    }
     if (hint) {
       hint.textContent = next ? hint.dataset.open : hint.dataset.closed;
     }
-  };
 
-  const expandPanelById = (panelId) => {
-    if (!panelId) return;
-    const btn = main.querySelector(`.expand-trigger[aria-controls="${CSS.escape(panelId)}"]`);
-    if (btn && btn.getAttribute("aria-expanded") !== "true") {
-      setExpanded(btn, true);
+    if (!shouldAnimate(target, instant)) {
+      if (next) {
+        target.removeAttribute("hidden");
+      } else {
+        hideElement(target);
+      }
+      if (swapTarget) {
+        swapTarget.hidden = next;
+      }
+      return;
+    }
+
+    if (next) {
+      if (swapTarget) {
+        swapTarget.hidden = true;
+      }
+      target.removeAttribute("hidden");
+      const endHeight = target.scrollHeight;
+      if (endHeight <= 0) return;
+
+      target.style.overflow = "hidden";
+      const duration = Math.min(340, Math.max(200, Math.round(endHeight * 0.25 + 180)));
+      const anim = target.animate(
+        [
+          { height: "0px", opacity: 0, transform: "translateY(-4px)" },
+          { height: `${endHeight}px`, opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      activeAnimations.set(target, anim);
+      const cleanup = () => {
+        if (activeAnimations.get(target) === anim) {
+          activeAnimations.delete(target);
+          target.style.overflow = "";
+        }
+      };
+      anim.onfinish = cleanup;
+      anim.oncancel = cleanup;
+    } else {
+      const startHeight = target.scrollHeight;
+      if (startHeight <= 0) {
+        hideElement(target);
+        if (swapTarget) swapTarget.hidden = false;
+        return;
+      }
+
+      target.style.overflow = "hidden";
+      const duration = Math.min(280, Math.max(170, Math.round(startHeight * 0.2 + 150)));
+      const anim = target.animate(
+        [
+          { height: `${startHeight}px`, opacity: 1, transform: "translateY(0)" },
+          { height: "0px", opacity: 0, transform: "translateY(-4px)" },
+        ],
+        { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      activeAnimations.set(target, anim);
+      anim.onfinish = () => {
+        if (activeAnimations.get(target) === anim) {
+          activeAnimations.delete(target);
+          target.style.overflow = "";
+          hideElement(target);
+          if (swapTarget) {
+            swapTarget.hidden = false;
+            if (typeof swapTarget.animate === "function") {
+              swapTarget.animate(
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+              );
+            }
+          }
+        }
+      };
+      anim.oncancel = () => {
+        if (activeAnimations.get(target) === anim) {
+          activeAnimations.delete(target);
+          target.style.overflow = "";
+        }
+      };
     }
   };
 
-  const expandAncestors = (el) => {
+  const expandPanelById = (panelId, options) => {
+    if (!panelId) return;
+    const btn = main.querySelector(`.expand-trigger[aria-controls="${CSS.escape(panelId)}"]`);
+    if (btn && btn.getAttribute("aria-expanded") !== "true") {
+      setExpanded(btn, true, options);
+    }
+  };
+
+  const expandAncestors = (el, options) => {
     let cur = el;
     while (cur && cur !== main) {
       if (cur.hasAttribute("hidden") && cur.id) {
-        expandPanelById(cur.id);
+        expandPanelById(cur.id, options);
       }
       cur = cur.parentElement;
     }
@@ -66,7 +160,7 @@
   main.addEventListener("beforematch", (event) => {
     const panel = event.target && event.target.id ? event.target : null;
     if (panel) {
-      expandPanelById(panel.id);
+      expandPanelById(panel.id, { instant: true });
     }
   });
 
@@ -78,14 +172,14 @@
     const target = document.getElementById(id);
     if (!target || !main.contains(target)) return;
 
-    expandAncestors(target);
+    expandAncestors(target, { instant: true });
 
     if (target.hasAttribute("hidden")) {
-      expandPanelById(target.id);
+      expandPanelById(target.id, { instant: true });
     } else if (/^(project-|leadership-)/.test(id)) {
       const trigger = target.querySelector(".expand-trigger[aria-controls]");
       if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
-        setExpanded(trigger, true);
+        setExpanded(trigger, true, { instant: true });
       }
     }
 
