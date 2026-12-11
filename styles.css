@@ -239,9 +239,9 @@ main:focus {
 
 .container {
   width: 100%;
-  max-width: 1320px;
+  max-width: none;
   margin: 0 auto;
-  padding: 0 clamp(1.1rem, 4vw, 3rem);
+  padding: 0 clamp(1.1rem, 2.5vw, 2.75rem);
 }
 
 /* Header & Hero (Seamless on Canvas) */
@@ -714,11 +714,25 @@ article[id] {
   }
 }
 
+@media (min-width: 1440px) {
+  .project-grid {
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    padding: 1.45rem 1.65rem;
+  }
+}
+
 .entry p,
 .project-card p {
   margin: 0 0 0.75rem;
   color: var(--ink-secondary);
   max-width: 72ch;
+}
+
+.project-card p {
+  max-width: none;
 }
 
 .entry p:last-child,
@@ -1131,6 +1145,13 @@ article[id] {
   }
 }
 
+@media (min-width: 1440px) {
+  .entry .course-groups .course-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem 2.25rem;
+  }
+}
+
 .entry .course-list li {
   margin: 0;
   padding: 0.38rem 0;
@@ -1272,11 +1293,12 @@ article[id] {
 }
 
 .entry > .media-gallery {
-  max-width: 920px;
+  max-width: none;
 }
 
+.entry > .media-gallery > .media-item:only-child:not(.media-wide),
 .expand-panel .media-gallery > .media-item:only-child {
-  max-width: 520px;
+  max-width: 680px;
 }
 
 @media (min-width: 560px) {
@@ -1293,6 +1315,17 @@ article[id] {
 
   .project-card .media-gallery {
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+
+@media (min-width: 1440px) {
+  .media-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.15rem;
+  }
+
+  .project-card .media-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 }
 
@@ -1360,7 +1393,7 @@ article[id] {
 
 .project-card .media-gallery > .media-item:only-child .media-trigger {
   aspect-ratio: 16 / 9;
-  max-height: 240px;
+  max-height: clamp(260px, 24vw, 380px);
 }
 
 .media-item .media-diagram {
@@ -1374,7 +1407,7 @@ article[id] {
 
 .media-item.media-wide img {
   aspect-ratio: 16 / 7;
-  max-height: 360px;
+  max-height: clamp(320px, 28vw, 480px);
   object-fit: cover;
   object-position: center 35%;
 }
@@ -1542,7 +1575,7 @@ article[id] {
   padding: 0;
   border: none;
   background: transparent;
-  max-width: min(94vw, 1280px);
+  max-width: min(94vw, 1600px);
   max-height: 92vh;
   max-height: 92dvh;
   overflow: auto;
@@ -1613,7 +1646,7 @@ article[id] {
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: min(88vw, 1200px);
+  max-width: min(88vw, 1520px);
   max-height: 76vh;
   max-height: 76dvh;
   overflow: hidden;
@@ -1629,7 +1662,7 @@ article[id] {
 
 .lightbox-inner img {
   display: block;
-  max-width: min(88vw, 1200px);
+  max-width: min(88vw, 1520px);
   max-height: 76vh;
   max-height: 76dvh;
   width: auto;
