@@ -152,8 +152,15 @@
   main.addEventListener("click", (event) => {
     const button = event.target.closest(".expand-trigger");
     if (!button) return;
-    const isExpanded = button.getAttribute("aria-expanded") === "true";
-    setExpanded(button, !isExpanded);
+    const next = button.getAttribute("aria-expanded") !== "true";
+    const group = button.dataset.expandGroup;
+    if (group) {
+      main
+        .querySelectorAll(`.expand-trigger[data-expand-group="${CSS.escape(group)}"]`)
+        .forEach((btn) => setExpanded(btn, next));
+    } else {
+      setExpanded(button, next);
+    }
   });
 
   // Sync trigger state when Cmd+F expands a hidden="until-found" panel

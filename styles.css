@@ -686,7 +686,7 @@ article[id] {
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
-    align-items: start;
+    align-items: stretch;
   }
 
   .project-grid > .project-card:last-child:nth-child(odd) {
@@ -1096,6 +1096,35 @@ article[id] {
   margin-bottom: 0;
 }
 
+/* Leadership Grid */
+.leadership-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+  .leadership-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .leadership-grid > .entry {
+    padding: 0;
+    border-bottom: none;
+    min-width: 0;
+  }
+
+  .leadership-grid > .entry p {
+    max-width: none;
+  }
+
+  .leadership-grid .expand-panel .media-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.75rem;
+  }
+}
+
 /* Personal Grid */
 .personal-grid {
   display: grid;
@@ -1293,12 +1322,12 @@ article[id] {
 }
 
 .entry > .media-gallery {
-  max-width: none;
+  max-width: 760px;
 }
 
 .entry > .media-gallery > .media-item:only-child:not(.media-wide),
 .expand-panel .media-gallery > .media-item:only-child {
-  max-width: 680px;
+  max-width: 620px;
 }
 
 @media (min-width: 560px) {
@@ -1407,7 +1436,7 @@ article[id] {
 
 .media-item.media-wide img {
   aspect-ratio: 16 / 7;
-  max-height: clamp(320px, 28vw, 480px);
+  max-height: 300px;
   object-fit: cover;
   object-position: center 35%;
 }
@@ -2021,6 +2050,7 @@ article[id] {
 
   .project-grid,
   .edu-awards-grid,
+  .leadership-grid,
   .personal-grid {
     grid-template-columns: 1fr !important;
   }

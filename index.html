@@ -69,7 +69,7 @@
       if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -169,16 +169,16 @@
           </ul>
           <div id="coursework-more" class="expand-panel course-groups" hidden="until-found">
             <div class="course-group">
-              <h4>Planned Coursework</h4>
+              <h4>Winter 2026 Coursework</h4>
               <ul class="course-list">
-                <li><strong>EECS 627</strong> — VLSI Design II</li>
+                <li><strong>EECS 627</strong> — VLSI II</li>
                 <li><strong>EECS 598</strong> — Chip Tapeout</li>
                 <li><strong>EECS 478</strong> — Logic Circuit Synthesis &amp; Optimization</li>
-                <li><strong>ECE 515</strong> — Integrated Microsystems</li>
+                <li><strong>EECS 598</strong> — Architectures and Systems for Machine Learning</li>
               </ul>
             </div>
             <div class="course-group">
-              <h4>Current Coursework</h4>
+              <h4>Fall 2026 Coursework</h4>
               <ul class="course-list">
                 <li><strong>EECS 427</strong> — VLSI Design I</li>
                 <li><strong>EECS 423</strong> — Micro/Nano Device Fabrication and Characterization</li>
@@ -566,6 +566,7 @@
     <section id="leadership" class="section">
       <h2>Leadership</h2>
 
+      <div class="leadership-grid">
       <article class="entry" id="leadership-ieee-hkn">
         <div class="entry-header entry-header-with-logo">
           <img class="org-logo org-logo-tall logo-rim-dark" src="assets/media/logos/hkn-crest.webp" alt="" width="311" height="500" loading="lazy" decoding="async" />
@@ -690,6 +691,7 @@
           <p>As a Chair, I managed company registration ahead of the event and mapped out table placements for the day of the fair.</p>
         </div>
       </article>
+      </div>
     </section>
 
     <!-- ==================== PERSONAL ==================== -->
@@ -699,7 +701,7 @@
       <div class="personal-grid">
         <div id="interests" class="subsection">
           <h3 class="heading-toggle-wrap">
-            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="interests-list">
+            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="interests-list" data-expand-group="personal">
               <span>Interests</span>
             </button>
           </h3>
@@ -712,7 +714,7 @@
 
         <div id="project-breadboard-computer" class="subsection">
           <h3 class="heading-toggle-wrap">
-            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="breadboard-computer-body">
+            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="breadboard-computer-body" data-expand-group="personal">
               <span>8-Bit Breadboard Computer</span>
             </button>
           </h3>
@@ -730,7 +732,7 @@
 
         <div id="recent-trips" class="subsection">
           <h3 class="heading-toggle-wrap">
-            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="recent-trips-list">
+            <button type="button" class="expand-trigger" aria-expanded="false" aria-controls="recent-trips-list" data-expand-group="personal">
               <span>Recent Trips</span>
             </button>
           </h3>
@@ -824,7 +826,7 @@
   <script src="theme.js?v=5" defer></script>
   <script src="nav.js?v=3" defer></script>
   <script src="contact.js?v=3" defer></script>
-  <script src="expand.js?v=7" defer></script>
+  <script src="expand.js?v=8" defer></script>
   <script src="lightbox.js?v=6" defer></script>
 </body>
 </html>
